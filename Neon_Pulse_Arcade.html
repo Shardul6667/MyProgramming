@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON PULSE — Arcade Challenge</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+:root{--cyan:#5cf5ff;--pink:#ff4fd8;--violet:#8b72ff;--bg:#080b18;--panel:rgba(16,22,43,.82);--muted:#91a0c2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#eef4ff;background:radial-gradient(ellipse at 15% 10%,#18254b 0,transparent 38%),radial-gradient(ellipse at 85% 80%,#32133f 0,transparent 34%),var(--bg);font-family:Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(92,245,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(92,245,255,.035) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent)}
+.app{width:min(1100px,100%);position:relative}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--cyan),var(--violet) 55%,var(--pink));display:grid;place-items:center;color:#081020;font-size:23px;font-weight:900;box-shadow:0 0 28px #5cf5ff55}
+h1{font:800 clamp(20px,3vw,29px) Orbitron,sans-serif;letter-spacing:2px;margin:0}
+.tagline{font-size:11px;color:var(--muted);letter-spacing:2.4px;margin-top:4px}
+.pill{border:1px solid #394e5f;background:#111a32;color:#b9c8e9;padding:9px 13px;border-radius:999px;font-size:12px;letter-spacing:.7px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px}
+.game-card,.side-card{background:var(--panel);border:1px solid #293858;border-radius:22px;box-shadow:0 20px 70px #0007,inset 0 1px #ffffff0c;backdrop-filter:blur(16px)}
+.game-card{padding:16px}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:13px}
+.stat{background:#0b1227;border:1px solid #202d4b;border-radius:13px;padding:11px 14px}
+.stat small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px}
+.stat strong{font:700 20px Orbitron,sans-serif;color:var(--cyan)}
+.stat:nth-child(2) strong{color:#fff}.stat:nth-child(3) strong{color:var(--pink)}
+.canvas-wrap{position:relative;border:1px solid #344466;border-radius:15px;overflow:hidden;background:#070b1b}
+canvas{display:block;width:100%;height:auto;aspect-ratio:800/500;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(135deg,#080d20dd,#160d2bdd);padding:20px}
+.overlay.hidden{display:none}
+.modal{max-width:420px}
+.eyebrow{color:var(--cyan);font:600 10px Orbitron,sans-serif;letter-spacing:3px}
+.modal h2{font:800 clamp(24px,4vw,36px) Orbitron,sans-serif;margin:12px 0;background:linear-gradient(90deg,#fff,var(--cyan),var(--pink));background-clip:text;color:transparent}
+.modal p{color:#aab8d8;line-height:1.65;font-size:14px;margin:0 auto 20px}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:11px;padding:12px 17px;font-weight:700;cursor:pointer;transition:.18s transform,.18s filter;font-family:Inter,sans-serif}
+button:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.primary{color:#07101e;background:linear-gradient(100deg,var(--cyan),#9c8cff);box-shadow:0 7px 24px #5cf5ff33}
+.secondary{color:#d9e4ff;background:#202b49;border:1px solid #405176}
+.controls{display:flex;justify-content:space-between;align-items:center;padding:13px 2px 1px;gap:12px;color:var(--muted);font-size:12px}
+.key{display:inline-block;border:1px solid #526284;border-bottom-width:3px;border-radius:5px;padding:2px 6px;color:#d9e5ff;font-size:11px;margin:0 2px}
+.side{display:flex;flex-direction:column;gap:14px}
+.side-card{padding:18px}
+.side-card h3{font:700 12px Orbitron,sans-serif;letter-spacing:1.5px;margin:0 0 14px;color:#eaf4ff}
+.how{display:grid;gap:13px}
+.how-row{display:flex;gap:10px;align-items:flex-start;color:#aab8d8;font-size:12px;line-height:1.5}
+.icon{flex:0 0 29px;height:29px;border-radius:9px;background:#172441;display:grid;place-items:center;color:var(--cyan);font-size:14px}
+.best{font:800 30px Orbitron,sans-serif;color:var(--pink)}
+.best-label{color:var(--muted);font-size:10px;letter-spacing:1.5px;margin-top:4px}
+.progress{height:6px;background:#202b49;border-radius:99px;overflow:hidden;margin-top:14px}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .2s}
+.mobile-controls{display:none;gap:12px;justify-content:center;margin-top:12px}
+.mobile-controls button{width:78px;background:#182544;border:1px solid #3a4c72;color:var(--cyan);font-size:20px}
+footer{text-align:center;color:#7181a5;font-size:11px;margin-top:18px;letter-spacing:.5px}
+footer b{color:#b7c7ea}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side-card:last-child{grid-column:1/-1}}
+@media(max-width:520px){body{padding:12px}.side{grid-template-columns:1fr}.side-card:last-child{grid-column:auto}.game-card{padding:10px}.hud{gap:6px}.stat{padding:9px}.stat strong{font-size:16px}.controls{font-size:10px}.mobile-controls{display:flex}.pill{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">✦</div><div><h1>NEON PULSE</h1><div class="tagline">ARCADE CHALLENGE // 001</div></div></div>
+ <div class="pill">✦ &nbsp; CLASSIC MODE</div>
+</header>
+<div class="layout">
+ <main class="game-card">
+  <div class="hud">
+   <div class="stat"><small>Score</small><strong id="score">00000</strong></div>
+   <div class="stat"><small>Level</small><strong id="level">01</strong></div>
+   <div class="stat"><small>Lives</small><strong id="lives">♥ ♥ ♥</strong></div>
+  </div>
+  <div class="canvas-wrap">
+   <canvas id="game" width="800" height="500" aria-label="Neon Pulse breakout game"></canvas>
+   <div class="overlay" id="overlay">
+    <div class="modal">
+     <div class="eyebrow" id="overlayEyebrow">READY PLAYER ONE?</div>
+     <h2 id="overlayTitle">BREAK THE GRID.</h2>
+     <p id="overlayText">Clear every neon block, collect points and survive as the pace increases. Keep your paddle moving. The grid won't break itself.</p>
+     <div class="actions"><button class="primary" id="startBtn">START GAME&nbsp; →</button><button class="secondary" id="howBtn">HOW TO PLAY</button></div>
+    </div>
+   </div>
+  </div>
+  <div class="controls"><span><span class="key">←</span> <span class="key">→</span> or <span class="key">A</span> <span class="key">D</span> move</span><span><span class="key">SPACE</span> launch / pause</span><span>Mouse / touch supported</span></div>
+  <div class="mobile-controls"><button id="leftBtn">←</button><button id="launchBtn">⏵</button><button id="rightBtn">→</button></div>
+ </main>
+ <aside class="side">
+  <section class="side-card"><h3>HOW TO PLAY</h3><div class="how">
+   <div class="how-row"><div class="icon">↔</div><div><b>Move the paddle</b><br>Use arrow keys, A/D, mouse or touch.</div></div>
+   <div class="how-row"><div class="icon">◉</div><div><b>Launch the pulse</b><br>Press Space or tap the launch button.</div></div>
+   <div class="how-row"><div class="icon">✦</div><div><b>Clear the grid</b><br>Break blocks, build your score and level up.</div></div>
+   <div class="how-row"><div class="icon">♥</div><div><b>Stay alive</b><br>Don't let the pulse fall below your paddle.</div></div>
+  </div></section>
+  <section class="side-card"><h3>PERSONAL BEST</h3><div class="best" id="best">00000</div><div class="best-label">ALL-TIME HIGH SCORE · THIS DEVICE</div><div class="progress"><span id="progress"></span></div></section>
+  <section class="side-card"><h3>THE MISSION</h3><div style="color:#aab8d8;font-size:12px;line-height:1.7">A tiny arcade built with <b style="color:#5cf5ff">HTML, CSS & JavaScript</b>.<br><br>Designed to be playable on desktop and mobile. Can you beat your high score?</div></section>
+ </aside>
+</div>
+<footer>BUILT TO PLAY. <b>BUILT TO SHARE.</b> &nbsp;·&nbsp; NEON PULSE © 2025</footer>
+</div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const W=canvas.width,H=canvas.height;
+const $=id=>document.getElementById(id);
+let state='ready',score=0,level=1,lives=5,bricks=[],particles=[],keys={},best=Number(localStorage.getItem('neonPulseBest')||0);
+let paddle={x:W/2-58,y:H-42,w:116,h:12,speed:8};
+let ball={x:W/2,y:H-62,r:8,vx:0,vy:0,stuck:true};
+const colors=['#5cf5ff','#8b72ff','#ff4fd8','#ff9b63','#79ffa8'];
+$('best').textContent=String(best).padStart(5,'0');
+function makeBricks(){bricks=[];const rows=Math.min(4+level,7),cols=10,bw=62,bh=19,gap=12,startX=(W-(cols*(bw+gap)-gap))/2,startY=62;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)bricks.push({x:startX+c*(bw+gap),y:startY+r*(bh+gap),w:bw,h:bh,hp:r<Math.min(2,level-1)?2:1,color:colors[r%colors.length],alive:true});}
+function resetBall(){ball.x=paddle.x+paddle.w/2;ball.y=paddle.y-ball.r-2;ball.vx=0;ball.vy=0;ball.stuck=true;}
+function updateHud(){$('score').textContent=String(score).padStart(5,'0');$('level').textContent=String(level).padStart(2,'0');$('lives').textContent='♥ '.repeat(lives).trim()||'—';$('best').textContent=String(best).padStart(5,'0');$('progress').style.width=Math.min(100,score/Math.max(1,best,1000)*100)+'%';}
+function overlay(show,eyebrow,title,txt,button='START GAME'){ $('overlay').classList.toggle('hidden',!show);$('overlayEyebrow').textContent=eyebrow;$('overlayTitle').textContent=title;$('overlayText').textContent=txt;$('startBtn').textContent=button+'  →';}
+function start(){if(state==='over'||state==='won'){score=0;level=1;lives=5;makeBricks();updateHud();}else if(!bricks.length)makeBricks();state='playing';overlay(false);resetBall();}
+function launch(){if(state==='ready'||state==='over'||state==='won'){start();return;}if(state==='paused'){state='playing';overlay(false);return;}if(ball.stuck){ball.stuck=false;const speed=5+level*.45;ball.vx=(Math.random()-.5)*4;ball.vy=-speed;}}
+function pause(){if(state==='playing'){state='paused';overlay(true,'PAUSED','TAKE A BREATHER.','Press Space or tap resume when you are ready.','RESUME');}}
+function endGame(won){state=won?'won':'over';if(score>best){best=score;localStorage.setItem('neonPulseBest',best);}updateHud();overlay(true,won?'GRID CLEARED':'GAME OVER',won?'YOU OWN THE GRID.':'NICE RUN.',won?'You cleared every block. Ready for another round?':`Final score: ${score}. Your best is ${best}. One more run?`, 'PLAY AGAIN');}
+function burst(x,y,color){for(let i=0;i<9;i++){const a=Math.random()*Math.PI*2,s=Math.random()*3+1;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:28,color});}}
+function drawBackground(){ctx.fillStyle='#080d20';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#182342';ctx.lineWidth=1;for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}for(let i=0;i<35;i++){const x=(i*137)%W,y=(i*71)%H;ctx.fillStyle='#9bbcff44';ctx.fillRect(x,y,2,2);}}
+function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function draw(){drawBackground();
+ bricks.forEach(b=>{if(!b.alive)return;ctx.save();ctx.shadowBlur=14;ctx.shadowColor=b.color;ctx.fillStyle=b.color;rounded(b.x,b.y,b.w,b.h,5);ctx.fill();ctx.fillStyle='#ffffff55';rounded(b.x+3,b.y+3,b.w-6,3,2);ctx.fill();if(b.hp>1){ctx.fillStyle='#081020';ctx.font='bold 10px Inter';ctx.fillText('2×',b.x+b.w/2-7,b.y+14);}ctx.restore();});
+ particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/28);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,3,3);});ctx.globalAlpha=1;
+ ctx.save();ctx.shadowBlur=22;ctx.shadowColor='#5cf5ff';const grad=ctx.createLinearGradient(paddle.x,paddle.y,paddle.x+paddle.w,paddle.y);grad.addColorStop(0,'#5cf5ff');grad.addColorStop(1,'#8b72ff');ctx.fillStyle=grad;rounded(paddle.x,paddle.y,paddle.w,paddle.h,7);ctx.fill();ctx.restore();
+ ctx.save();ctx.shadowBlur=22;ctx.shadowColor='#39e86b';const g=ctx.createRadialGradient(ball.x-3,ball.y-3,1,ball.x,ball.y,ball.r+2);g.addColorStop(0,'#fff');g.addColorStop(.35,'#b7ffc8');g.addColorStop(1,'#39e86b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();ctx.restore();
+ if(state==='ready'){ctx.fillStyle='#aab8d866';ctx.font='12px Inter';ctx.textAlign='center';ctx.fillText('PRESS SPACE OR TAP START',W/2,H-100);ctx.textAlign='left';}
+}
+function update(){if(state!=='playing')return;
+ if(keys.ArrowLeft||keys.a||keys.A)paddle.x-=paddle.speed;if(keys.ArrowRight||keys.d||keys.D)paddle.x+=paddle.speed;paddle.x=Math.max(8,Math.min(W-paddle.w-8,paddle.x));
+ if(ball.stuck){ball.x=paddle.x+paddle.w/2;ball.y=paddle.y-ball.r-2;return;}
+ ball.x+=ball.vx;ball.y+=ball.vy;
+ if(ball.x<ball.r||ball.x>W-ball.r){ball.vx*=-1;ball.x=Math.max(ball.r,Math.min(W-ball.r,ball.x));}
+ if(ball.y<ball.r){ball.vy=Math.abs(ball.vy);}
+ if(ball.vy>0&&ball.y+ball.r>=paddle.y&&ball.y-ball.r<=paddle.y+paddle.h&&ball.x>=paddle.x&&ball.x<=paddle.x+paddle.w){const hit=(ball.x-(paddle.x+paddle.w/2))/(paddle.w/2);ball.vx=hit*6;ball.vy=-Math.sqrt(Math.max(16,(5+level*.45)**2-ball.vx**2));ball.y=paddle.y-ball.r-1;}
+ for(const b of bricks){if(!b.alive)continue;if(ball.x+ball.r>b.x&&ball.x-ball.r<b.x+b.w&&ball.y+ball.r>b.y&&ball.y-ball.r<b.y+b.h){b.hp--;if(b.hp<=0){b.alive=false;score+=10;burst(ball.x,ball.y,b.color);}else{score+=4;}ball.vy*=-1;updateHud();break;}}
+ if(ball.y>H+20){lives--;updateHud();if(lives<=0){endGame(false);}else resetBall();}
+ particles=particles.filter(p=>p.life-->0);particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy*=.97;});
+ if(bricks.length&&bricks.every(b=>!b.alive)){level++;if(level>5){endGame(true);}else{makeBricks();resetBall();ball.stuck=true;state='playing';overlay(true,'LEVEL COMPLETE','LEVEL '+level,'The next grid is tougher. Press Space when you are ready.','CONTINUE');}}
+}
+function loop(){update();draw();requestAnimationFrame(loop);}makeBricks();updateHud();loop();
+document.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.code==='Space'){if(state==='playing'&&!ball.stuck)pause();else launch();}if(e.key==='Escape')pause();});
+document.addEventListener('keyup',e=>keys[e.key]=false);
+canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;paddle.x=Math.max(8,Math.min(W-paddle.w-8,x-paddle.w/2));});
+canvas.addEventListener('pointerdown',()=>{if(state!=='playing'||ball.stuck)launch();});
+$('startBtn').onclick=()=>{if(state==='paused'||state==='playing'&&ball.stuck){launch();}else{start();}};
+$('howBtn').onclick=()=>overlay(true,'QUICK GUIDE','BREAK THE GRID.','Move with ← → or A/D. Aim the ball by hitting it with different parts of your paddle. Press Space to launch or pause.','GOT IT');
+$('leftBtn').onpointerdown=()=>keys.ArrowLeft=true;$('leftBtn').onpointerup=$('leftBtn').onpointerleave=()=>keys.ArrowLeft=false;
+$('rightBtn').onpointerdown=()=>keys.ArrowRight=true;$('rightBtn').onpointerup=$('rightBtn').onpointerleave=()=>keys.ArrowRight=false;
+$('launchBtn').onclick=()=>{if(state==='playing'&&!ball.stuck)pause();else launch();};
+</script>
+</body>
+</html>
